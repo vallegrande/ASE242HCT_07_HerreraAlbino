@@ -1,0 +1,28 @@
+export async function request(path, options) {
+  let response
+  try {
+    response = await fetch(path, options)
+  } catch {
+    throw new Error('No se pudo conectar con la API del dashboard.')
+  }
+  if (!response.ok) {
+    let detail = `Error ${response.status}`
+    try {
+      const body = await response.json()
+      detail = body.detail ?? body.message ?? detail
+    } catch {
+      detail = `Error ${response.status}`
+    }
+    throw new Error(detail)
+  }
+  const type = response.headers.get('content-type') ?? ''
+  return type.includes('json') ? response.json() : response.text()
+}
+
+export function postJson(path, body) {
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
